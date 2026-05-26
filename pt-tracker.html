@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PT Tracker">
+<title>PT Tracker</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0A0F1E;
+    --bg2: #0F172A;
+    --bg3: #1E293B;
+    --text: #F1F5F9;
+    --text2: #94A3B8;
+    --text3: #475569;
+    --border: #1E293B;
+    --border2: #334155;
+    --teal: #2DD4BF;
+    --pink: #FB7185;
+    --amber: #F59E0B;
+    --purple: #818CF8;
+    --violet: #A78BFA;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+  .container { max-width: 680px; margin: 0 auto; padding-bottom: 80px; }
+
+  /* Header */
+  .header { padding: 28px 20px 16px; border-bottom: 1px solid var(--border); }
+  .label-sm { font-size: 11px; letter-spacing: 2px; color: var(--text3); text-transform: uppercase; margin-bottom: 6px; }
+  .title { font-size: 24px; font-weight: 500; color: var(--text); }
+  .subtitle { font-size: 13px; color: var(--text3); margin-top: 3px; }
+  .prog-row { display: flex; justify-content: space-between; font-size: 12px; color: var(--text3); margin-top: 16px; margin-bottom: 6px; }
+  .progress-bar { height: 3px; background: var(--border); border-radius: 2px; }
+  .progress-fill { height: 100%; border-radius: 2px; transition: width 0.4s ease; }
+
+  /* Tabs */
+  .tabs { display: flex; border-bottom: 1px solid var(--border); overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab { flex: 1; padding: 13px 8px; background: none; border: none; cursor: pointer; font-size: 11px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--text3); border-bottom: 2px solid transparent; transition: all 0.2s; font-family: inherit; white-space: nowrap; min-width: 70px; -webkit-tap-highlight-color: transparent; }
+  .tab.active { color: var(--text); border-bottom-color: var(--teal); }
+
+  /* Blocks */
+  .content { padding: 16px; }
+  .block-card { margin-bottom: 10px; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+  .block-header { width: 100%; display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: var(--bg2); border: none; cursor: pointer; text-align: left; font-family: inherit; -webkit-tap-highlight-color: transparent; }
+  .block-accent { width: 3px; height: 32px; border-radius: 2px; flex-shrink: 0; }
+  .block-info { flex: 1; }
+  .block-label { font-size: 10px; color: var(--text3); letter-spacing: 2px; text-transform: uppercase; }
+  .block-title { font-size: 15px; color: var(--text); font-weight: 500; }
+  .block-rule { font-size: 11px; margin-top: 2px; }
+  .block-count { font-size: 12px; color: var(--text3); margin-right: 6px; }
+  .chevron { transition: transform 0.2s; }
+  .exercise-list { padding: 0 16px; background: var(--bg); }
+  .exercise { padding: 14px 0; }
+  .exercise + .exercise { border-top: 1px solid var(--border); }
+  .ex-row { display: flex; gap: 10px; align-items: flex-start; }
+  .check-btn { background: none; border: none; cursor: pointer; padding: 2px 0 0; flex-shrink: 0; -webkit-tap-highlight-color: transparent; min-width: 24px; min-height: 24px; display: flex; align-items: flex-start; justify-content: center; }
+  .ex-name { font-size: 14px; color: var(--text); margin-bottom: 4px; transition: all 0.2s; }
+  .ex-name.done { color: var(--text3); text-decoration: line-through; }
+  .ex-meta { display: flex; gap: 14px; margin-bottom: 6px; flex-wrap: wrap; }
+  .ex-meta span { font-size: 12px; color: var(--text2); }
+  .ex-meta .lbl { color: var(--text3); }
+  .ex-cue { font-size: 13px; color: var(--text2); line-height: 1.6; margin-bottom: 8px; }
+  .video-link { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; text-decoration: none; padding: 5px 10px; border-radius: var(--radius-sm); border: 1px solid; }
+
+  /* Recovery tab */
+  .psych-section { padding: 16px; }
+  .psych-card { background: var(--bg2); border-radius: var(--radius); padding: 16px; margin-bottom: 10px; border: 1px solid var(--border); }
+  .psych-header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .psych-icon { width: 32px; height: 32px; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 16px; }
+  .psych-title { font-size: 14px; font-weight: 500; color: var(--text); }
+  .psych-sub { font-size: 12px; color: var(--text3); margin-top: 1px; }
+  .check-row { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-top: 1px solid var(--border); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .check-row-content { flex: 1; padding-top: 1px; }
+  .check-row-label { font-size: 13px; color: var(--text); }
+  .check-row-hint { font-size: 12px; color: var(--text3); line-height: 1.6; margin-top: 4px; }
+  .check-circle { flex-shrink: 0; padding-top: 1px; }
+  textarea { width: 100%; min-height: 90px; resize: vertical; font-size: 14px; font-family: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--border2); border-radius: var(--radius-sm); padding: 10px 12px; line-height: 1.6; margin-top: 10px; outline: none; }
+  textarea:focus { border-color: var(--teal); }
+  textarea::placeholder { color: var(--text3); }
+  .save-btn { margin-top: 8px; padding: 8px 18px; font-size: 13px; font-family: inherit; background: none; border: 1px solid var(--border2); border-radius: var(--radius-sm); color: var(--text2); cursor: pointer; transition: all 0.2s; -webkit-tap-highlight-color: transparent; }
+  .save-btn.saved { color: var(--teal); border-color: rgba(45,212,191,0.4); }
+  .status-msg { font-size: 12px; color: var(--text3); margin-top: 6px; min-height: 18px; }
+
+  /* Streak */
+  .streak-box { margin-top: 16px; padding: 16px; border-radius: var(--radius); border: 1px solid var(--border); }
+  .streak-row { display: flex; gap: 8px; margin: 12px 0 4px; flex-wrap: wrap; }
+  .streak-dot { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 2px; }
+  .streak-dot.done { background: rgba(45,212,191,0.1); border-color: rgba(45,212,191,0.4); }
+  .dot-fill { width: 8px; height: 8px; border-radius: 50%; background: var(--border2); }
+  .streak-dot.done .dot-fill { background: var(--teal); }
+  .dot-label { font-size: 9px; color: var(--text3); }
+
+  /* Schedule */
+  .schedule-section { padding: 20px 16px 0; }
+  .sched-group-label { font-size: 11px; color: var(--text3); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 4px; }
+  .schedule-row { display: flex; align-items: center; gap: 14px; padding: 16px 0; }
+  .schedule-row + .schedule-row { border-top: 1px solid var(--border); }
+  .sched-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+  .sched-day { font-size: 14px; color: var(--text); }
+  .sched-blocks { font-size: 12px; margin-top: 2px; }
+  .sched-when { font-size: 12px; color: var(--text3); text-align: right; flex-shrink: 0; }
+  .sched-divider { border: none; border-top: 1px solid var(--border); margin: 16px 0 12px; }
+  .recovery-box { margin-top: 16px; padding: 16px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--bg2); }
+  .recovery-list { font-size: 13px; color: var(--text2); line-height: 2; }
+
+  /* Reset btn */
+  .reset-btn { display: block; margin: 14px auto 0; background: none; border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text3); font-size: 12px; padding: 8px 22px; cursor: pointer; font-family: inherit; -webkit-tap-highlight-color: transparent; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="label-sm">Rehabilitation · Recovery</div>
+    <div class="title">Daily Tracker</div>
+    <div class="subtitle">TTS · Pec · Psychological Protocol</div>
+    <div class="prog-row">
+      <span id="prog-context">TTS session progress</span>
+      <span id="prog-label">0 / 9</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:0%;background:var(--teal);"></div></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('tts')">TTS</button>
+    <button class="tab" onclick="showTab('pec')">Pec Rehab</button>
+    <button class="tab" onclick="showTab('psych')">Recovery</button>
+    <button class="tab" onclick="showTab('schedule')">Schedule</button>
+  </div>
+
+  <div id="tab-tts" class="content">
+    <div id="tts-blocks"></div>
+    <button class="reset-btn" onclick="resetSession('tts')">Reset session</button>
+  </div>
+
+  <div id="tab-pec" style="display:none" class="content">
+    <div id="pec-blocks"></div>
+    <button class="reset-btn" onclick="resetSession('pec')">Reset session</button>
+  </div>
+
+  <div id="tab-psych" style="display:none" class="psych-section">
+
+    <div class="psych-card">
+      <div class="psych-header">
+        <div class="psych-icon" style="background:rgba(45,212,191,0.1);">🌙</div>
+        <div>
+          <div class="psych-title">Sleep</div>
+          <div class="psych-sub">Target 8+ hrs · consistent wake time</div>
+        </div>
+      </div>
+      <div class="check-row" onclick="togglePsych('sleep')">
+        <div class="check-circle" id="chk-sleep"></div>
+        <div class="check-row-content"><div class="check-row-label">8+ hours last night</div></div>
+      </div>
+    </div>
+
+    <div class="psych-card">
+      <div class="psych-header">
+        <div class="psych-icon" style="background:rgba(129,140,248,0.1);">🎯</div>
+        <div>
+          <div class="psych-title">Goal setting</div>
+          <div class="psych-sub">One intention before · one reflection after</div>
+        </div>
+      </div>
+      <div class="check-row" onclick="togglePsych('goal-pre')">
+        <div class="check-circle" id="chk-goal-pre"></div>
+        <div class="check-row-content">
+          <div class="check-row-label">Set today's PT intention</div>
+          <div class="check-row-hint">Name one specific thing to accomplish. Keep it process-based and fully in your control — not outcome-based.</div>
+        </div>
+      </div>
+      <div class="check-row" onclick="togglePsych('goal-post')">
+        <div class="check-circle" id="chk-goal-post"></div>
+        <div class="check-row-content">
+          <div class="check-row-label">Reflected after session</div>
+          <div class="check-row-hint">Two sentences is enough. Did you hit your intention? What did you notice — physically, mentally, or about your fear response?</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="psych-card">
+      <div class="psych-header">
+        <div class="psych-icon" style="background:rgba(245,158,11,0.1);">👁️</div>
+        <div>
+          <div class="psych-title">Mental imagery</div>
+          <div class="psych-sub">5–10 min · before bed</div>
+        </div>
+      </div>
+      <div class="check-row" onclick="togglePsych('imagery')">
+        <div class="check-circle" id="chk-imagery"></div>
+        <div class="check-row-content">
+          <div class="check-row-label">Completed imagery practice</div>
+          <div class="check-row-hint">Three stages: (1) Motor — run through today's PT in your mind. (2) Healing — visualize blood flow and tissue repair. (3) Return — place yourself in a specific moment in your sport. Feel it fully.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="psych-card">
+      <div class="psych-header">
+        <div class="psych-icon" style="background:rgba(251,113,133,0.1);">✏️</div>
+        <div>
+          <div class="psych-title">Daily journal</div>
+          <div class="psych-sub">Optional — saves per day</div>
+        </div>
+      </div>
+      <textarea id="journal-input" placeholder="What went well today? What fear came up? What did you notice?"></textarea>
+      <button class="save-btn" id="save-btn" onclick="saveJournal()">Save note</button>
+      <div class="status-msg" id="save-status"></div>
+    </div>
+
+    <div class="streak-box">
+      <div class="sched-group-label">Last 7 days</div>
+      <div class="streak-row" id="streak-row"></div>
+      <div style="font-size:12px;color:var(--text3);margin-top:4px;" id="streak-summary"></div>
+    </div>
+  </div>
+
+  <div id="tab-schedule" style="display:none" class="schedule-section">
+    <div class="sched-group-label">TTS</div>
+    <div class="schedule-row" style="padding-top:10px;">
+      <div class="sched-dot" style="background:var(--teal)"></div>
+      <div style="flex:1"><div class="sched-day">Every day</div><div class="sched-blocks" style="color:var(--teal)">Nerve Gliding + Mobility</div></div>
+      <div class="sched-when">Before training</div>
+    </div>
+    <div class="schedule-row">
+      <div class="sched-dot" style="background:var(--teal)"></div>
+      <div style="flex:1"><div class="sched-day">Strength training days</div><div class="sched-blocks" style="color:var(--teal)">Strength Block</div></div>
+      <div class="sched-when">End of session</div>
+    </div>
+    <hr class="sched-divider">
+    <div class="sched-group-label">Pec Rehab</div>
+    <div class="schedule-row" style="padding-top:10px;">
+      <div class="sched-dot" style="background:var(--violet)"></div>
+      <div style="flex:1"><div class="sched-day">4 days per week</div><div class="sched-blocks" style="color:var(--violet)">All 4 exercises</div></div>
+      <div class="sched-when">Any time</div>
+    </div>
+    <div class="recovery-box">
+      <div class="sched-group-label" style="margin-bottom:10px;">Recovery — daily</div>
+      <div class="recovery-list">
+        <div>→ Sleep 8+ hrs · consistent wake time</div>
+        <div>→ One process-based intention before each session</div>
+        <div>→ Two-sentence reflection after · note fear responses</div>
+        <div>→ 5–10 min imagery before bed · motor → healing → return</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const ttsProgram = {
+  color: "#2DD4BF",
+  blocks: [
+    {
+      id:"tts-daily", label:"Block 1 + 2", title:"Nerve Gliding & Mobility", color:"#2DD4BF",
+      rule:"Every day · Before training",
+      exercises:[
+        {id:"g1",name:"Supine Tibial Nerve Slider",sets:"2 sets",reps:"10–15 reps",cue:"Lying on back, knee slightly bent. Plantarflex foot + neck flex (chin to chest) simultaneously. Then dorsiflex + slight eversion + neck extension.",video:{label:"Ankle Glide Demo → 2:12",url:"https://www.youtube.com/watch?v=DmIh9a6H5Kw&t=132"}},
+        {id:"g2",name:"Seated Posterior Tibial Nerve Slide",sets:"2 sets",reps:"15–20 reps",cue:"Seated, leg extended, belt/strap around ball of foot. Pull into dorsiflexion + slight eversion while extending knee. Return slowly. Don't force end range.",video:null},
+        {id:"g3",name:"Ankle Pump Nerve Glide",sets:"2 sets",reps:"15 reps",cue:"Seated or lying. Slow cycle: plantarflex + invert → dorsiflex + evert. Also use briefly after runs as a reset.",video:null},
+        {id:"m1",name:"Gastrocnemius Stretch",sets:"3 sets",reps:"60 sec hold",cue:"Straight-leg wall lean, heel flat on floor. Both legs.",video:null},
+        {id:"m2",name:"Soleus Stretch",sets:"3 sets",reps:"60 sec hold",cue:"Bent-knee wall lean. Knee tracks over second toe.",video:null},
+        {id:"m3",name:"Ankle CARs",sets:"1 set",reps:"5 circles each direction",cue:"Full-range controlled articular rotations. Slow and deliberate through every direction.",video:null}
+      ]
+    },
+    {
+      id:"tts-strength", label:"Strength Block", title:"Strength", color:"#F59E0B",
+      rule:"Strength training days · End of session",
+      exercises:[
+        {id:"t3",name:"Single Leg Calf Raise",sets:"3 sets",reps:"Build 10 → 30 reps",cue:"Step edge for full ROM. Push through first metatarsal, heel doesn't roll out. 25 pain-free reps = running readiness benchmark. Add pack weight once at 3×25.",video:null},
+        {id:"t4",name:"Eccentric Step-Down",sets:"3 sets",reps:"8 reps, add load progressively",cue:"Single leg on step (6–8 inches / 15–20cm). Slow eccentric lowering — stop at the point where arch control or inversion control starts to break down. Don't push through into eversion collapse.",video:null},
+        {id:"i1",name:"Short Foot Exercise",sets:"3 sets",reps:"10 reps, 8 sec hold",cue:"Bare feet flat. Without crunching toes, bring ball of foot toward heel — dome the arch. Keep foot neutral. Progress: seated → standing → single leg.",video:{label:"Arch Doming → 2:28",url:"https://www.youtube.com/watch?v=8FNqURO9VlI&t=148"}}
+      ]
+    }
+  ]
+};
+
+const pecProgram = {
+  color: "#A78BFA",
+  blocks: [
+    {
+      id:"pec-main", label:"Pec Rehab", title:"Pec Rehab", color:"#A78BFA",
+      rule:"4 days per week",
+      exercises:[
+        {id:"p1",name:"Scapular Row",sets:"4 sets",reps:"12 reps",cue:"4 days per week.",video:{label:"Scapular Row demo",url:"https://www.youtube.com/watch?v=AXktP4_Qm-o"}},
+        {id:"p2",name:"Serratus Press",sets:"4 sets",reps:"12 reps",cue:"4 days per week.",video:{label:"Serratus Press demo",url:"https://www.youtube.com/shorts/KbQGk75RRa0"}},
+        {id:"p3",name:"Mini Pec Fly",sets:"4 sets",reps:"12 reps",cue:"45–90° range. Light weight. 4 days per week.",video:null},
+        {id:"p4",name:"Isometric Chest Press",sets:"4 sets",reps:"Hold",cue:"More angle on your isometric holds. Reduce weight, increase ROM.",video:null}
+      ]
+    }
+  ]
+};
+
+const TOTALS = {
+  tts: ttsProgram.blocks.reduce((s,b)=>s+b.exercises.length,0),
+  pec: pecProgram.blocks.reduce((s,b)=>s+b.exercises.length,0)
+};
+
+const DEFAULT_EXP = { tts:{'tts-daily':true,'tts-strength':true}, pec:{'pec-main':true} };
+let state = { tts:{completed:{},expanded:{...DEFAULT_EXP.tts}}, pec:{completed:{},expanded:{...DEFAULT_EXP.pec}} };
+let psychChecks = {};
+let currentTab = 'tts';
+
+const todayKey = () => new Date().toISOString().slice(0,10);
+
+function loadState() {
+  try { const d=JSON.parse(localStorage.getItem('pt-tts-v3')||'{}'); state.tts.completed=d.completed||{}; state.tts.expanded=d.expanded||{...DEFAULT_EXP.tts}; } catch(e){}
+  try { const d=JSON.parse(localStorage.getItem('pt-pec-v3')||'{}'); state.pec.completed=d.completed||{}; state.pec.expanded=d.expanded||{...DEFAULT_EXP.pec}; } catch(e){}
+  try { psychChecks=JSON.parse(localStorage.getItem('pt-psych-'+todayKey())||'{}'); } catch(e){}
+  try { const j=localStorage.getItem('pt-journal-'+todayKey()); if(j) document.getElementById('journal-input').value=j; } catch(e){}
+  renderBlocks('tts'); renderBlocks('pec'); renderPsych(); renderStreak(); updateProgress('tts');
+}
+
+function saveSession(prog) {
+  try { localStorage.setItem('pt-'+prog+'-v3', JSON.stringify(state[prog])); } catch(e){}
+}
+
+function updateProgress(prog) {
+  const done = Object.values(state[prog].completed).filter(Boolean).length;
+  const total = TOTALS[prog];
+  const color = prog==='tts' ? '#2DD4BF' : '#A78BFA';
+  document.getElementById('prog-label').textContent = done+' / '+total;
+  document.getElementById('prog-fill').style.width = Math.round(done/total*100)+'%';
+  document.getElementById('prog-fill').style.background = color;
+  document.getElementById('prog-label').style.color = done===total ? color : '#94A3B8';
+  document.getElementById('prog-context').textContent = (prog==='tts'?'TTS':'Pec')+' session progress';
+}
+
+function checkSVG(checked, color) {
+  color = color||'#2DD4BF';
+  return `<svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+    <circle cx="10" cy="10" r="9.5" stroke="${checked?color:'#334155'}" stroke-width="1.5" fill="${checked?color:'transparent'}"/>
+    ${checked?'<path d="M6 10l3 3 5-5" stroke="#0A0F1E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>':''}
+  </svg>`;
+}
+
+function renderBlocks(prog) {
+  const program = prog==='tts' ? ttsProgram : pecProgram;
+  const s = state[prog];
+  const container = document.getElementById(prog+'-blocks');
+  container.innerHTML = '';
+  program.blocks.forEach(block => {
+    const blockDone = block.exercises.filter(e=>s.completed[e.id]).length;
+    const isOpen = s.expanded[block.id] !== false;
+    const card = document.createElement('div');
+    card.className = 'block-card';
+    const exHTML = block.exercises.map(ex => `
+      <div class="exercise">
+        <div class="ex-row">
+          <button class="check-btn" onclick="toggleEx('${prog}','${ex.id}')">
+            ${checkSVG(!!s.completed[ex.id], block.color)}
+          </button>
+          <div style="flex:1">
+            <div class="ex-name${s.completed[ex.id]?' done':''}">${ex.name}</div>
+            <div class="ex-meta">
+              <span><span class="lbl">Sets:</span> ${ex.sets}</span>
+              <span><span class="lbl">Reps:</span> ${ex.reps}</span>
+            </div>
+            <div class="ex-cue">${ex.cue}</div>
+            ${ex.video?`<a class="video-link" href="${ex.video.url}" target="_blank" rel="noopener" style="color:${block.color};border-color:${block.color}44;background:${block.color}11;">
+              ▶ ${ex.video.label}
+            </a>`:''}
+          </div>
+        </div>
+      </div>`).join('');
+    card.innerHTML = `
+      <button class="block-header" onclick="toggleBlock('${prog}','${block.id}')">
+        <div class="block-accent" style="background:${block.color}"></div>
+        <div class="block-info">
+          <div class="block-label">${block.label}</div>
+          <div class="block-title">${block.title}</div>
+          <div class="block-rule" style="color:${block.color}">${block.rule}</div>
+        </div>
+        <div class="block-count">${blockDone}/${block.exercises.length}</div>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" class="chevron" style="transform:${isOpen?'rotate(180deg)':'rotate(0deg)'};color:#475569">
+          <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </button>
+      ${isOpen?`<div class="exercise-list">${exHTML}</div>`:''}`;
+    container.appendChild(card);
+  });
+}
+
+function toggleEx(prog, id) {
+  state[prog].completed[id] = !state[prog].completed[id];
+  renderBlocks(prog); updateProgress(prog); saveSession(prog);
+}
+
+function toggleBlock(prog, id) {
+  state[prog].expanded[id] = state[prog].expanded[id] === false;
+  renderBlocks(prog); saveSession(prog);
+}
+
+function resetSession(prog) {
+  state[prog].completed = {};
+  renderBlocks(prog); updateProgress(prog); saveSession(prog);
+}
+
+function renderPsych() {
+  ['sleep','goal-pre','goal-post','imagery'].forEach(id => {
+    const el = document.getElementById('chk-'+id);
+    if(el) el.innerHTML = checkSVG(!!psychChecks[id]);
+  });
+}
+
+function togglePsych(id) {
+  psychChecks[id] = !psychChecks[id];
+  renderPsych();
+  try { localStorage.setItem('pt-psych-'+todayKey(), JSON.stringify(psychChecks)); } catch(e){}
+  renderStreak();
+}
+
+function saveJournal() {
+  const txt = document.getElementById('journal-input').value;
+  const btn = document.getElementById('save-btn');
+  const status = document.getElementById('save-status');
+  try {
+    localStorage.setItem('pt-journal-'+todayKey(), txt);
+    btn.className='save-btn saved'; btn.textContent='Saved ✓';
+    status.textContent='Saved for '+new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'});
+    setTimeout(()=>{ btn.className='save-btn'; btn.textContent='Save note'; },2000);
+  } catch(e){ status.textContent='Could not save — storage may be blocked.'; }
+}
+
+function renderStreak() {
+  const row = document.getElementById('streak-row');
+  const summary = document.getElementById('streak-summary');
+  const days = [];
+  for(let i=6;i>=0;i--){ const d=new Date(); d.setDate(d.getDate()-i); days.push(d.toISOString().slice(0,10)); }
+  let streak = 0;
+  row.innerHTML = days.map((day,i) => {
+    let done = false;
+    try { const c=JSON.parse(localStorage.getItem('pt-psych-'+day)||'{}'); done=Object.values(c).some(Boolean); } catch(e){}
+    if(done) streak++;
+    const label = new Date(day+'T12:00:00').toLocaleDateString('en-US',{weekday:'short'}).slice(0,1);
+    return `<div class="streak-dot${done?' done':''}"><div class="dot-fill"></div><span class="dot-label">${label}</span></div>`;
+  }).join('');
+  summary.textContent = streak>0 ? streak+' of 7 days with recovery check-ins' : 'No check-ins recorded yet this week';
+}
+
+function showTab(tab) {
+  currentTab = tab;
+  ['tts','pec','psych','schedule'].forEach(t => {
+    document.getElementById('tab-'+t).style.display = t===tab ? 'block' : 'none';
+  });
+  document.querySelectorAll('.tab').forEach((el,i) => {
+    el.classList.toggle('active', ['tts','pec','psych','schedule'][i]===tab);
+  });
+  if(tab==='tts'||tab==='pec') updateProgress(tab);
+}
+
+loadState();
+</script>
+</body>
+</html>
